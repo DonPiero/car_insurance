@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.schemas import ClaimIn, ClaimOut
-from app.db.session import get_session
+from app.api.deps import get_session
 from app.db import repositories as repo
 from app.services import claim_service
 
@@ -26,6 +26,7 @@ async def create_claim_for_car(
     try:
         new_claim = await claim_service.create_claim(
             repository=repo,
+            session=session,
             car_id=car_id,
             claim_date=payload.claimDate,
             description=payload.description,
@@ -34,8 +35,4 @@ async def create_claim_for_car(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    # Save to DB
-    saved_claim = await repo.add_claim(session, new_claim)
-
-    # Include "Location" header
-    return saved_claim
+    return new_claim

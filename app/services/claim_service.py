@@ -3,7 +3,7 @@ from decimal import Decimal
 from app.db.models import Claim
 
 
-async def create_claim(repository, car_id: int, claim_date: date, description: str, amount: Decimal):
+async def create_claim(repository, session, car_id: int, claim_date: date, description: str, amount: Decimal):
     if not description or not description.strip():
         raise ValueError("Description must not be empty")
 
@@ -17,4 +17,4 @@ async def create_claim(repository, car_id: int, claim_date: date, description: s
         amount=amount,
     )
 
-    return await repository.add_claim(new_claim)
+    return await repository.add_claim(session, new_claim)

@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from sqlalchemy import Integer, String, Date, ForeignKey, Numeric, Text, func, DateTime
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 from datetime import date, datetime
@@ -58,7 +60,7 @@ class Claim(Base):
     car_id: Mapped[int] = mapped_column(ForeignKey("car.id", ondelete="CASCADE"), nullable=False)
     claim_date: Mapped[date] = mapped_column(Date, nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
-    amount: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     car: Mapped["Car"] = relationship(back_populates="claims")

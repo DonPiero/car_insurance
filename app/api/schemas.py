@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from pydantic import BaseModel, Field, condecimal, field_validator
+from pydantic import BaseModel, Field, condecimal, model_validator
 
 
 class OwnerBase(BaseModel):
@@ -36,13 +36,11 @@ class PolicyIn(BaseModel):
     startDate: date = Field(..., alias="start_date")
     endDate: date = Field(..., alias="end_date")
 
-    # noinspection PyMethodParameters
-    @field_validator("endDate")
-    def validate_dates(cls, end_date, values):
-        start_date = values.get("startDate")
-        if start_date and end_date < start_date:
+    @model_validator(mode="after")
+    def check_dates(self):
+        if self.endDate < self.startDate:
             raise ValueError("The end date cannot be before the start date.")
-        return end_date
+        return self
 
 
 class PolicyOut(PolicyIn):
@@ -73,9 +71,15 @@ class ClaimOut(ClaimIn):
 
 class HistoryEvent(BaseModel):
     type: str
-    date: date
     policyId: int | None = None
     claimId: int | None = None
+    startDate: date | None = None
+    endDate: date | None = None
+    claimDate: date | None = None
     provider: str | None = None
     amount: float | None = None
     description: str | None = None
+
+    class Config:
+        from_attributes = True
+        populate_by_name = True

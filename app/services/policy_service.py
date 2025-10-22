@@ -1,11 +1,11 @@
 from datetime import date
 from app.db.models import Policy
 
-async def create_policy(repository, car_id: int, provider: str, start_date: date, end_date: date):
+async def create_policy(repository, session, car_id: int, provider: str, start_date: date, end_date: date):
     if end_date < start_date:
         raise ValueError("The end date cannot be earlier than the start date.")
 
-    if await repository.has_active_policy_overlap(car_id, start_date, end_date):
+    if await repository.has_active_policy_overlap(session, car_id, start_date, end_date):
         raise ValueError("The car already has an active policy in this time period.")
 
     new_policy = Policy(
@@ -15,4 +15,4 @@ async def create_policy(repository, car_id: int, provider: str, start_date: date
         end_date=end_date,
     )
 
-    return await repository.add_policy(new_policy)
+    return await repository.add_policy(session, new_policy)

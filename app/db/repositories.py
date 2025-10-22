@@ -43,7 +43,7 @@ async def has_active_policy_overlap(
         )
     )
     result = await session.execute(query)
-    return result.scalar_one_or_none() is not None
+    return bool(result.scalar())
 
 
 async def get_claims_for_car(session: AsyncSession, car_id: int):

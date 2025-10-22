@@ -1,15 +1,17 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+
 from app.db.models import Car
 from app.api.schemas import CarOut
-from app.db.session import get_session
+from app.api.deps import get_session
 
 router = APIRouter(prefix="/api/cars", tags=["cars"])
 
 @router.get("/", response_model=list[CarOut])
 async def list_cars(session: AsyncSession = Depends(get_session)):
-    result = await session.execute(select(Car).order_by(Car.id))
+    result = await session.execute(select(Car).options(selectinload(Car.owner)))
     cars = result.scalars().all()
 
     if not cars:

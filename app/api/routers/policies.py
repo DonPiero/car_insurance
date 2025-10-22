@@ -1,9 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import date
-
 from app.api.schemas import PolicyIn, PolicyOut
-from app.db.session import get_session
+from app.api.deps import get_session
 from app.db import repositories as repo
 from app.services import policy_service, validity_service
 
@@ -28,6 +27,7 @@ async def create_policy_for_car(
     try:
         new_policy = await policy_service.create_policy(
             repository=repo,
+            session=session,
             car_id=car_id,
             provider=payload.provider,
             start_date=payload.startDate,
@@ -37,8 +37,8 @@ async def create_policy_for_car(
         raise HTTPException(status_code=400, detail=str(e))
 
     # Actually add to DB
-    saved_policy = await repo.add_policy(session, new_policy)
-    return saved_policy
+    return new_policy
+
 
 
 # ---------------------------------------------------------
@@ -66,6 +66,6 @@ async def check_insurance_validity(
     if check_date.year < 1900 or check_date.year > 2100:
         raise HTTPException(status_code=400, detail="Date out of valid range (1900–2100).")
 
-    valid = await validity_service.is_car_insured(repo, car_id, check_date)
+    valid = await validity_service.is_car_insured(repo, session, car_id, check_date)
 
     return {"carId": car_id, "date": check_date.isoformat(), "valid": valid}
