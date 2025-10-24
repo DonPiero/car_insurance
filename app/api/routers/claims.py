@@ -37,10 +37,13 @@ async def create_claim_for_car(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+    '''
     claim_out = ClaimOut.model_validate(new_claim)
     response = JSONResponse(
         status_code=status.HTTP_201_CREATED,
         content=claim_out.model_dump(by_alias=True),
     )
     response.headers["Location"] = f"/api/cars/{car_id}/claims/{claim_out.id}"
-    return response
+    
+    '''
+    return new_claim

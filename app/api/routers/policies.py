@@ -40,12 +40,16 @@ async def create_policy_for_car(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    # Actually add to DB
-    policy_out = PolicyOut.model_validate(new_policy)
-    return JSONResponse(
-        status_code=status.HTTP_201_CREATED,
-        content=policy_out.model_dump(by_alias=True, exclude_none=True),
-    )
+    '''
+        policy_out = PolicyOut.model_validate(new_policy)
+        return JSONResponse(
+            status_code=status.HTTP_201_CREATED,
+            content=policy_out.model_dump(by_alias=True, exclude_none=True),
+        )
+        '''
+
+    return new_policy
+
 
 
 # ---------------------------------------------------------
@@ -71,7 +75,11 @@ async def check_insurance_validity(
 
     valid = await validity_service.is_car_insured(repo, session, car_id, check_date)
 
+    '''
     return JSONResponse(
         status_code=200,
         content={"carId": car_id, "date": check_date.isoformat(), "valid": valid},
     )
+    '''
+
+    return valid
