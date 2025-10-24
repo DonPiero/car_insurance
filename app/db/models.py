@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from sqlalchemy import Integer, String, Date, ForeignKey, Numeric, Text, func, DateTime
+from sqlalchemy import Integer, String, Date, ForeignKey, Numeric, Text, func, DateTime, Index
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 from datetime import date, datetime
 from app.db.base import Base
@@ -21,6 +21,9 @@ class Owner(Base):
 
 class Car(Base):
     __tablename__ = "car"
+    __table_args__ = (
+        Index("idx_car_vin", "vin", unique=True),  # car(vin) unique
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     vin: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
@@ -42,6 +45,9 @@ class Car(Base):
 
 class Policy(Base):
     __tablename__ = "policy"
+    __table_args__ = (
+        Index("idx_policy_car_dates", "car_id", "start_date", "end_date"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     car_id: Mapped[int] = mapped_column(ForeignKey("car.id", ondelete="CASCADE"), nullable=False)
@@ -55,6 +61,9 @@ class Policy(Base):
 
 class Claim(Base):
     __tablename__ = "claim"
+    __table_args__ = (
+        Index("idx_claim_car_date", "car_id", "claim_date"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     car_id: Mapped[int] = mapped_column(ForeignKey("car.id", ondelete="CASCADE"), nullable=False)

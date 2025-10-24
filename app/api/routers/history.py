@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.responses import JSONResponse
 
 from app.api.deps import get_session
+from app.core.logger import logger
 from app.db import repositories as repo
 from app.services import history_service
 from app.api.schemas import HistoryEvent

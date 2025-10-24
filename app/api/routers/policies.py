@@ -1,8 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import date
+
+from starlette.responses import JSONResponse
+
 from app.api.schemas import PolicyIn, PolicyOut
 from app.api.deps import get_session
+from app.core.logger import logger
 from app.db import repositories as repo
 from app.services import policy_service, validity_service
 
@@ -37,8 +41,11 @@ async def create_policy_for_car(
         raise HTTPException(status_code=400, detail=str(e))
 
     # Actually add to DB
-    return new_policy
-
+    policy_out = PolicyOut.model_validate(new_policy)
+    return JSONResponse(
+        status_code=status.HTTP_201_CREATED,
+        content=policy_out.model_dump(by_alias=True, exclude_none=True),
+    )
 
 
 # ---------------------------------------------------------
@@ -47,7 +54,7 @@ async def create_policy_for_car(
 @router.get("/{car_id}/insurance-valid")
 async def check_insurance_validity(
     car_id: int,
-    date_str: str = Query(..., description="Date in format YYYY-MM-DD"),
+    date_str: str = Query(..., description="Date in format YYYY-MM-DD", alias="date"),
     session: AsyncSession = Depends(get_session)
 ):
     """Check if a car has valid insurance on a specific date."""
@@ -62,10 +69,9 @@ async def check_insurance_validity(
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD.")
 
-    # Range validation (1900–2100)
-    if check_date.year < 1900 or check_date.year > 2100:
-        raise HTTPException(status_code=400, detail="Date out of valid range (1900–2100).")
-
     valid = await validity_service.is_car_insured(repo, session, car_id, check_date)
 
-    return {"carId": car_id, "date": check_date.isoformat(), "valid": valid}
+    return JSONResponse(
+        status_code=200,
+        content={"carId": car_id, "date": check_date.isoformat(), "valid": valid},
+    )

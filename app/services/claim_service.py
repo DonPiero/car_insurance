@@ -1,7 +1,8 @@
 from datetime import date
 from decimal import Decimal
-from app.db.models import Claim
 
+from app.core.logger import logger
+from app.db.models import Claim
 
 async def create_claim(repository, session, car_id: int, claim_date: date, description: str, amount: Decimal):
     if not description or not description.strip():
@@ -17,4 +18,13 @@ async def create_claim(repository, session, car_id: int, claim_date: date, descr
         amount=amount,
     )
 
-    return await repository.add_claim(session, new_claim)
+    saved = await repository.add_claim(session, new_claim)
+    logger.info(
+        "Claim created",
+        claim_id=saved.id,
+        car_id=car_id,
+        claim_date=str(claim_date),
+        description=description,
+        amount=str(amount)
+    )
+    return saved

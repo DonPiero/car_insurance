@@ -1,5 +1,8 @@
 from datetime import date
+
+from app.core.logger import logger
 from app.db.models import Policy
+
 
 async def create_policy(repository, session, car_id: int, provider: str, start_date: date, end_date: date):
     if end_date < start_date:
@@ -15,4 +18,13 @@ async def create_policy(repository, session, car_id: int, provider: str, start_d
         end_date=end_date,
     )
 
-    return await repository.add_policy(session, new_policy)
+    saved = await repository.add_policy(session, new_policy)
+    logger.info(
+        "Policy created",
+        policy_id=saved.id,
+        car_id=car_id,
+        provider=provider,
+        start_date=str(start_date),
+        end_date=str(end_date)
+    )
+    return saved

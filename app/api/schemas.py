@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from pydantic import BaseModel, Field, condecimal, model_validator
+from pydantic import BaseModel, Field, condecimal, model_validator, field_validator
 
 
 class OwnerBase(BaseModel):
@@ -40,6 +40,8 @@ class PolicyIn(BaseModel):
     def check_dates(self):
         if self.endDate < self.startDate:
             raise ValueError("The end date cannot be before the start date.")
+        elif not (1900 < self.startDate.year < 2100 and 1900 < self.endDate.year < 2100):
+            raise ValueError("Dates must be between years 1900 and 2100.")
         return self
 
 

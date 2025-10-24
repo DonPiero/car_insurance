@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.responses import JSONResponse
 from app.api.schemas import ClaimIn, ClaimOut
 from app.api.deps import get_session
+from app.core.logger import logger
 from app.db import repositories as repo
 from app.services import claim_service
 
@@ -35,4 +37,10 @@ async def create_claim_for_car(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    return new_claim
+    claim_out = ClaimOut.model_validate(new_claim)
+    response = JSONResponse(
+        status_code=status.HTTP_201_CREATED,
+        content=claim_out.model_dump(by_alias=True),
+    )
+    response.headers["Location"] = f"/api/cars/{car_id}/claims/{claim_out.id}"
+    return response

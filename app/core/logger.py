@@ -1,25 +1,29 @@
 import os
 import logging
 import structlog
-
-LOG_DIR = "logs"
-LOG_FILE = os.path.join(LOG_DIR, "app.log")
-
+from structlog import get_logger
 
 def setup_logging(level: str = "INFO"):
     """Configure structlog for JSON logs and file output."""
 
+    root_logger = logging.getLogger()
+
+    # 🚫 Prevent duplicate handlers if setup_logging runs again
+    if getattr(root_logger, "_configured", False):
+        return structlog.get_logger()
     # Ensure the logs directory exists
-    os.makedirs(LOG_DIR, exist_ok=True)
+    os.makedirs("logs", exist_ok=True)
 
     # Standard logging config — logs to file in append mode
     logging.basicConfig(
         level=level,
         format="%(message)s",
         handlers=[
-            logging.FileHandler(LOG_FILE, mode="a", encoding="utf-8"),
-            logging.StreamHandler()  # also print to console
-        ],
+            logging.FileHandler(os.path.join("logs", "app.log"),
+                                mode="a",
+                                encoding="utf-8"),
+            logging.StreamHandler()  # ← add this so logs still appear in console too
+        ]
     )
 
     structlog.configure(
@@ -34,6 +38,15 @@ def setup_logging(level: str = "INFO"):
         cache_logger_on_first_use=True,
     )
 
-    logger = structlog.get_logger()
-    logger.info("Logging initialized", log_file=LOG_FILE)
+    uvicorn_loggers = ("uvicorn", "uvicorn.error", "uvicorn.access", "fastapi")
+    for name in uvicorn_loggers:
+        logging.getLogger(name).handlers = logging.getLogger().handlers
+        logging.getLogger(name).propagate = True
+
+
+    root_logger._configured = True
+
+    logger = get_logger()
     return logger
+
+logger = setup_logging("INFO")
